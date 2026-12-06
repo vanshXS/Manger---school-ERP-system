@@ -40,7 +40,7 @@ import java.util.Optional;
 @Slf4j
 public class AuthService {
 
-    @Value("${cookie.secure:false}")
+    @Value("${COOKIE_SECURE:false}")
     private boolean isSecure;
 
     private final UserRepo userRepo;
