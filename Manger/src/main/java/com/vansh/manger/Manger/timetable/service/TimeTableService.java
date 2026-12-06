@@ -53,15 +53,15 @@ public class TimeTableService {
         DayOfWeek day = parseDay(requestDTO.getDay());
 
         boolean teacherBusy = timeTableRepository
-                .existsTeacherConflict(
-                        teacherAssignment.getTeacher().getId(), day, requestDTO.getStartTime(), requestDTO.getEndTime());
+                .existsByTeacherAssignment_Teacher_IdAndDayAndStartTimeLessThanEqualAndEndTimeGreaterThanEqual(
+                        teacherAssignment.getTeacher().getId(), day, requestDTO.getEndTime(), requestDTO.getStartTime());
         if (teacherBusy) {
             throw new IllegalStateException("Teacher is already scheduled during this time.");
         }
 
         boolean classBusy = timeTableRepository
-                .existsClassroomConflict(
-                        teacherAssignment.getClassroom().getId(), day, requestDTO.getStartTime(), requestDTO.getEndTime());
+                .existsByTeacherAssignment_Classroom_IdAndDayAndStartTimeLessThanEqualAndEndTimeGreaterThanEqual(
+                        teacherAssignment.getClassroom().getId(), day, requestDTO.getEndTime(), requestDTO.getStartTime());
         if (classBusy) {
             throw new IllegalStateException("Classroom is already booked during this time.");
         }

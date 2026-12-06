@@ -74,9 +74,10 @@ public class AuthService {
                     Instant.now().plusMillis(7L * 24 * 60 * 60 * 1000) // 7 days
             );
 
+            // Refresh credentials are delivered only through the HttpOnly cookie.
             AuthResponseDTO responseDTO = new AuthResponseDTO(
                     accessToken,
-                    refreshToken,
+                    null,
                     user.role().name());
 
             ResponseCookie refreshCookie = ResponseCookie.from(cookieName, refreshToken)
@@ -141,12 +142,21 @@ public class AuthService {
             }
 
             String newAccessToken = jwtUtil.generateAccessToken(user, user.getRoles().name());
+            String rotatedRefreshToken = jwtUtil.generateRefreshToken(user, user.getRoles().name());
+
+            // Replace the persisted token before issuing the new cookie. The old token
+            // becomes invalid as soon as this transaction commits.
+            refreshTokenService.createRefreshToken(
+                    user.getId(),
+                    rotatedRefreshToken,
+                    Instant.now().plusMillis(7L * 24 * 60 * 60 * 1000)
+            );
 
             TokenRefreshResponseDTO responseDTO = new TokenRefreshResponseDTO(
                     newAccessToken,
                     user.getRoles().name());
 
-            ResponseCookie refreshCookie = ResponseCookie.from(cookieName, refreshToken)
+            ResponseCookie refreshCookie = ResponseCookie.from(cookieName, rotatedRefreshToken)
                     .httpOnly(true)
                     .secure(isSecure)
                     .path("/")

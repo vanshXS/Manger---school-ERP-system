@@ -29,39 +29,19 @@ public interface TimeTableRepository extends JpaRepository<TimeTable, Long> {
     @EntityGraph(attributePaths = {"teacherAssignment", "teacherAssignment.subject", "teacherAssignment.teacher", "teacherAssignment.classroom"})
     List<TimeTable> findByTeacherAssignment_Classroom_Id(Long classroomId);
 
-    @Query("""
-            select case when count(t) > 0 then true else false end
-            from TimeTable t
-            where t.teacherAssignment.teacher.id = :teacherId
-              and t.day = :day
-              and t.startTime < :endTime
-              and t.endTime > :startTime
-            """)
-    boolean existsTeacherConflict(@Param("teacherId") Long teacherId,
-                                  @Param("day") DayOfWeek day,
-                                  @Param("startTime") LocalTime startTime,
-                                  @Param("endTime") LocalTime endTime);
+    boolean existsByTeacherAssignment_Teacher_IdAndDayAndStartTimeLessThanEqualAndEndTimeGreaterThanEqual(
+            Long teacherId, DayOfWeek day, LocalTime endTime, LocalTime startTime);
 
-    @Query("""
-            select case when count(t) > 0 then true else false end
-            from TimeTable t
-            where t.teacherAssignment.classroom.id = :classroomId
-              and t.day = :day
-              and t.startTime < :endTime
-              and t.endTime > :startTime
-            """)
-    boolean existsClassroomConflict(@Param("classroomId") Long classroomId,
-                                    @Param("day") DayOfWeek day,
-                                    @Param("startTime") LocalTime startTime,
-                                    @Param("endTime") LocalTime endTime);
+    boolean existsByTeacherAssignment_Classroom_IdAndDayAndStartTimeLessThanEqualAndEndTimeGreaterThanEqual(
+            Long classroomId, DayOfWeek day, LocalTime endTime, LocalTime startTime);
 
     @Query("""
             select case when count(t) > 0 then true else false end
             from TimeTable t
             where t.teacherAssignment.teacher.id = :teacherId
               and t.day = :day
-              and t.startTime < :endTime
-              and t.endTime > :startTime
+              and t.startTime <= :endTime
+              and t.endTime >= :startTime
               and t.id <> :excludedId
             """)
     boolean existsTeacherConflictExcludingId(@Param("teacherId") Long teacherId,
@@ -75,8 +55,8 @@ public interface TimeTableRepository extends JpaRepository<TimeTable, Long> {
             from TimeTable t
             where t.teacherAssignment.classroom.id = :classroomId
               and t.day = :day
-              and t.startTime < :endTime
-              and t.endTime > :startTime
+              and t.startTime <= :endTime
+              and t.endTime >= :startTime
               and t.id <> :excludedId
             """)
     boolean existsClassroomConflictExcludingId(@Param("classroomId") Long classroomId,
