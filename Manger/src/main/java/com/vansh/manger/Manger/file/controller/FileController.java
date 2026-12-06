@@ -79,7 +79,7 @@ public class FileController {
             Resource resource = new UrlResource(realFile.toUri());
             return ResponseEntity.ok()
                     .contentType(MediaType.parseMediaType(contentType))
-                    .header(HttpHeaders.X_CONTENT_TYPE_OPTIONS, "nosniff")
+                    .header("X-Content-Type-Options", "nosniff")
                     .header(HttpHeaders.CACHE_CONTROL, "private, max-age=86400")
                     .body(resource);
         } catch (java.nio.file.NoSuchFileException e) {
