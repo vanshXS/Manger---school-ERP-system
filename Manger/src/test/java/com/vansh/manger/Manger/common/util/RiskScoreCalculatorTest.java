@@ -82,6 +82,37 @@ class RiskScoreCalculatorTest {
         assertNull(result.averagePercentage());
     }
 
+
+    @Test
+    void testComputeRisk_AttendanceOnly_DoesNotAssumePerfectMarks() {
+        List<Attendance> attendance = List.of(
+                createAttendance(AttendanceStatus.PRESENT),
+                createAttendance(AttendanceStatus.ABSENT),
+                createAttendance(AttendanceStatus.ABSENT),
+                createAttendance(AttendanceStatus.ABSENT)
+        );
+
+        RiskScoreCalculator.RiskResult result = RiskScoreCalculator.computeRisk(attendance, List.of());
+
+        assertEquals(25.0, result.attendancePercentage());
+        assertNull(result.averagePercentage());
+        assertEquals("Medium", result.riskLevel());
+    }
+
+    @Test
+    void testComputeRisk_MarksOnly_DoesNotAssumePerfectAttendance() {
+        List<StudentSubjectMarks> marks = List.of(
+                createMark("Math", 30.0, 100.0),
+                createMark("Science", 35.0, 100.0)
+        );
+
+        RiskScoreCalculator.RiskResult result = RiskScoreCalculator.computeRisk(List.of(), marks);
+
+        assertNull(result.attendancePercentage());
+        assertEquals(32.5, result.averagePercentage());
+        assertEquals("High", result.riskLevel());
+    }
+
     private Attendance createAttendance(AttendanceStatus status) {
         Attendance a = new Attendance();
         a.setAttendanceStatus(status);
